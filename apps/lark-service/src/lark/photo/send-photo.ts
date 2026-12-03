@@ -17,9 +17,8 @@
 //
 // ## 出错就对着用户说一句，绝不静默
 //
-// 三种失败（没带标签、这个群不准发、图库一张都没搜到）都变成一句话回给用户。文案是
-// 线上历史，逐字照搬。**那一句进话题（inThread=true），而卡片不进** —— 拆分前就这样，
-// 照搬。
+// 三种失败（没带标签、这个群不准发、图库一张都没搜到）都用话题内的文字回复提示用户。
+// 搜图成功时，群聊卡片在触发消息的话题内回复，私聊卡片使用普通引用回复。
 
 import { NeedRobotMention, RegexpMatch, TextMessageLimit } from '@inner/shared/rules';
 import type { RuleConfig } from '@inner/shared/rules';
@@ -82,7 +81,8 @@ export function sendPhotoCommand(deps: LarkCommandDeps): LarkCommand {
                     tags,
                     context.permission.allow_send_limit_photo,
                 );
-                await deps.api.replyCard(context.message.messageId, card, false);
+                const inThread = context.message.chatType !== 'p2p';
+                await deps.api.replyCard(context.message.messageId, card, inThread);
             } catch (error) {
                 await apologise(deps, context, error);
             }
