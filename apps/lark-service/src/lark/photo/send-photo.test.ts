@@ -308,17 +308,19 @@ describe('人数闸与两个开关', () => {
 });
 
 describe('回复', () => {
-    it('卡片挂在触发它的那条消息上回复，不进话题', async () => {
-        const it_ = rig({ groupChat: A_GROUP(5) });
+    it.each([
+        ['group', true],
+        ['topic', true],
+        ['p2p', false],
+    ])('%s 会话中的卡片回复', async (chatType, inThread) => {
+        const it_ = rig({ chatType, groupChat: A_GROUP(5), mentionsBot: chatType !== 'p2p' });
 
         await it_.run();
 
         expect(it_.said.cards).toHaveLength(1);
-        expect(it_.said.cards[0]!.messageId).toBe('om_1');
-        expect(it_.said.cards[0]!.inThread).toBe(false);
+        expect(it_.said.cards[0]).toMatchObject({ messageId: 'om_1', inThread });
     });
 
-    // 出错的那一句反过来**进话题**，与拆分前一致。
     it('一张图都没搜到时把图库那句话转告用户', async () => {
         const it_ = rig({ groupChat: A_GROUP(5), photos: async () => [] });
 
